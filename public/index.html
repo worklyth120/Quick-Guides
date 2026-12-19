@@ -56,6 +56,17 @@ nav.tabs{
   position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;
   background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);
 }
+.grid{display:grid;grid-template-columns:1fr;gap:10px}
+.grid .card{margin-bottom:0}
+.pageview{max-width:none}
+.rail{display:none}
+.sectionlist{list-style:none;margin:0;padding:0}
+.sectionlist a{display:block;padding:6px 10px;border-radius:7px;font-size:13px;color:var(--ink-2);text-decoration:none;line-height:1.35}
+.sectionlist a:hover{background:var(--surface-2);color:var(--ink)}
+.sectionlist a.crit{color:var(--red)}
+.deskonly{display:none}
+.railhead{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;padding-left:10px}
+
 nav.tabs a{flex:1;text-align:center;padding:9px 2px 10px;text-decoration:none;color:var(--ink-3);font-size:10px;font-weight:650;letter-spacing:-.01em}
 nav.tabs a .ic{display:block;font-size:17px;line-height:1.3;margin-bottom:1px}
 nav.tabs a.on{color:var(--indigo)}
@@ -131,31 +142,68 @@ textarea.nt:disabled{opacity:.6}
 .cta p{margin:0 0 12px;font-size:14.5px}
 .foot{color:var(--ink-3);font-size:12px;margin:26px 0 10px;line-height:1.5}
 .back{display:inline-block;margin:14px 0 0;font-size:14px;text-decoration:none;color:var(--indigo)}
+/* ---- desktop ---- */
+@media (min-width:900px){
+  body{padding-bottom:0}
+  .wrap{max-width:1080px;padding:0 28px}
+  header .bar{padding:14px 0 10px}
+  .brand{font-size:19px}
+  #q{font-size:14.5px;padding:9px 12px 9px 33px}
+  .searchwrap{max-width:460px}
+  nav.tabs{
+    position:static;background:none;border-top:0;padding:0 0 10px;
+    max-width:1080px;margin:0 auto;gap:3px;
+  }
+  nav.tabs a{
+    flex:0 0 auto;padding:7px 13px;font-size:13.5px;border-radius:8px;
+    color:var(--nav-ink-2);font-weight:650;
+  }
+  nav.tabs a .ic{display:inline;margin:0 7px 0 0;font-size:13px;vertical-align:-1px}
+  nav.tabs a.on{color:var(--nav-ink);background:var(--nav-2)}
+  nav.tabs a.dim{display:none}
+  nav.tabs a.deskonly{display:block}
+  .grid{grid-template-columns:repeat(2,1fr);gap:14px}
+  .hero{padding:38px 34px 34px;margin:24px 0 26px}
+  .hero h1{font-size:40px;line-height:1.08;margin-bottom:10px}
+  .hero p{font-size:16.5px;max-width:52ch}
+  h1{font-size:33px}
+  .pageview{display:grid;grid-template-columns:minmax(0,1fr) 216px;gap:36px;align-items:start}
+  .pagemain{min-width:0;max-width:760px}
+  .rail{display:block;position:sticky;top:120px}
+  .thepage{font-size:17px}
+  .body p,.body li{font-size:15.5px}
+}
+@media (min-width:1280px){
+  .wrap{max-width:1180px}
+  .grid{grid-template-columns:repeat(3,1fr)}
+  nav.tabs{max-width:1180px}
+}
 </style>
 </head>
 <body>
 
 <header>
   <div class="wrap bar">
-    <a class="brand" href="#/"><span class="g">Quick Guides</span></a>
+    <a class="brand" href="#/" id="brand"><span class="g">Quick Guides</span></a>
     <div class="searchwrap">
       <span class="mag">⌕</span>
       <input id="q" type="search" placeholder="potassium 6.4, sats dropping, BP 80s…" autocomplete="off" enterkeyhint="search">
     </div>
     <a class="acct" id="acct" href="#/account" style="display:none">Sign in</a>
   </div>
-  <div class="draft"><div class="wrap">Draft content — structure demo, not clinician-reviewed. Verify every dose and threshold against your institution's protocol.</div></div>
-</header>
-
-<main class="wrap" id="view"></main>
-
 <nav class="tabs">
-  <a href="#/" id="t-paged"><span class="ic">◎</span>Paged</a>
+  <a href="#/" id="t-home" class="deskonly"><span class="ic">⌂</span>Home</a>
+  <a href="#/paged" id="t-paged"><span class="ic">◎</span>Paged</a>
   <a href="#/admit" id="t-admit"><span class="ic">▤</span>Admit</a>
   <a href="#/round" id="t-round"><span class="ic">◑</span>Round</a>
   <a href="#/discharge" id="t-discharge"><span class="ic">✓</span>Discharge</a>
   <a href="#/brain" id="t-brain"><span class="ic">✦</span>Brain</a>
 </nav>
+  <div class="draft"><div class="wrap">Draft content — structure demo, not clinician-reviewed. Verify every dose and threshold against your institution's protocol.</div></div>
+</header>
+
+<main class="wrap" id="view"></main>
+
 
 <script>
 /* ---------------------------------------------------------------
@@ -2064,7 +2112,7 @@ const view = $("#view");
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const KIND = {
-  paged:  {sections: SECTIONS,       list: () => PAGES, path: "p", index: "#/",
+  paged:  {sections: SECTIONS,       list: () => PAGES, path: "p", index: "#/paged",
            kicker: "I got paged",    label: "Paged"},
   admit:  {sections: SECTIONS_ADMIT, list: () => ADMIT, path: "a", index: "#/admit",
            kicker: "I'm admitting",  label: "Admitting"},
@@ -2270,7 +2318,9 @@ function renderSearch(filter){
     h += '<div class="empty">Nothing yet for &ldquo;' + esc(filter) + '&rdquo;.<br><br>'
        + 'In the real build every empty search is logged \u2014 that log becomes the roadmap for the next pages.</div>';
   } else {
+    h += '<div class="grid">';
     hits.forEach(p => { h += cardHTML(p, KIND[kindOf(p.slug)].label); });
+    h += '</div>';
   }
   view.innerHTML = h;
 }
@@ -2308,6 +2358,49 @@ function renderIndex(kind){
   view.innerHTML = h;
 }
 
+function renderHome(){
+  const counts = { paged: PAGES.length, admit: ADMIT.length, round: ROUND.length, discharge: DISCHARGE.length };
+  const blurb = {
+    paged: "What to ask on the phone, what to have started before you walk over, and what can kill them while you decide.",
+    admit: "The workup, the admission orders, how to write the A&P \u2014 and the questions you will be asked on rounds tomorrow.",
+    round: "The daily work nobody teaches: presenting, progress notes, the safety check, handing over, calling a consult.",
+    discharge: "The riskiest hour of the admission \u2014 readiness, medication reconciliation, the summary, safety netting."
+  };
+  let h = '<div class="hero">'
+        + '<h1>Hospital medicine,<br><span class="g">by what you are doing.</span></h1>'
+        + '<p>A working reference for clinicians and trainees on the wards. Organised around the '
+        + 'moment you are in \u2014 not by specialty \u2014 with a private notes layer on every section.</p>'
+        + '</div>';
+
+  h += '<div class="group">Start where you are</div><div class="grid">';
+  ["paged","admit","round","discharge"].forEach(k => {
+    const K = KIND[k];
+    h += '<a class="card" href="' + K.index + '">'
+       + '<div class="t">' + esc(K.kicker) + '</div>'
+       + '<div class="d">' + esc(blurb[k]) + '</div>'
+       + '<span class="pill tagk">' + counts[k] + ' pages</span></a>';
+  });
+  h += '</div>';
+
+  h += '<div class="group">Your own layer</div><div class="grid">'
+     + '<a class="card" href="#/brain"><div class="t">My Brain</div>'
+     + '<div class="d">Every note you have written, across every page, in one place \u2014 private to you '
+     + 'and exportable as text.</div></a>'
+     + '<a class="card" href="#/account"><div class="t">' + (me ? "Account" : "Sign in") + '</div>'
+     + '<div class="d">' + (me ? "Signed in as " + esc(me.email) + ". Your notes follow you between devices."
+                               : "Sign in so your notes follow you from your phone to the ward computer.") + '</div></a>'
+     + '</div>';
+
+  h += '<div class="cta"><p><strong>The Cross-Cover Card Deck</strong> \u2014 all ' + PAGES.length
+     + ' overnight pages as one printable PDF, sized for a coat pocket.</p>'
+     + '<a class="btn" href="card-deck.pdf" target="_blank" rel="noopener">Download the deck (PDF)</a></div>';
+
+  h += '<p class="foot"><strong>Draft \u2014 not for clinical use.</strong> The clinical content on this site has '
+     + 'not been reviewed by a clinician. It is educational, it is not a substitute for clinical judgment, '
+     + 'and every dose, threshold and sequence must be checked against your own institution\u2019s protocol.</p>';
+  view.innerHTML = h;
+}
+
 function sectionHTML(p, s){
   const v = p[s.key];
   if (v === undefined) return "";
@@ -2317,7 +2410,7 @@ function sectionHTML(p, s){
   else if (s.type === "pre")   inner = '<pre class="note">' + esc(v) + '</pre>';
   else if (s.type === "text")  inner = '<p>' + esc(v) + '</p>';
   else                         inner = "<ul>" + v.map(x => '<li>' + esc(x) + '</li>').join("") + "</ul>";
-  return '<section><div class="sec' + (s.crit ? ' crit' : '') + '" open-state="' + (s.open ? 1 : 0) + '">'
+  return '<section id="sec-' + esc(s.key) + '"><div class="sec' + (s.crit ? ' crit' : '') + '" open-state="' + (s.open ? 1 : 0) + '">'
     + '<button class="h" type="button"><span class="n">' + s.n + '</span>'
     + '<span class="ttl">' + esc(s.title) + '</span><span class="chev">\u25be</span></button>'
     + '<div class="body">' + inner + noteBox(p.slug, s.key, s.title) + '</div>'
@@ -2330,18 +2423,33 @@ function renderPage(slug){
   const K = KIND[kindOf(slug)];
   let h = '<div class="pagehead"><div class="kicker">' + esc(K.kicker) + '</div><h1>' + esc(p.title) + '</h1></div>'
     + '<div class="thepage">&ldquo;' + esc(p.thepage) + '&rdquo;</div>';
+  h = '<div class="pageview"><div class="pagemain">' + h;
   K.sections.forEach(s => { h += sectionHTML(p, s); });
   h += '<div class="cta"><p>' + esc(p.cta) + ' Work the full case with feedback on your orders inside the Quick Guides community.</p>'
      + '<a class="btn" href="#/" onclick="return false">Open in Quick Guides \u2192</a></div>'
      + '<p class="foot">Reviewed by ____  \u00b7  Last reviewed ____  \u00b7  Status: Draft<br>'
      + 'Educational use only. Not a substitute for clinical judgment or your institution\u2019s protocol.</p>'
      + '<a class="back" href="' + K.index + '">\u2190 All ' + esc(K.label.toLowerCase()) + ' pages</a>';
+  h += '</div><aside class="rail"><p class="railhead">On this page</p><ul class="sectionlist">'
+     + K.sections.map(sec =>
+         '<li><a class="' + (sec.crit ? 'crit' : '') + '" data-jump="' + esc(sec.key) + '" href="#sec-'
+         + esc(sec.key) + '">' + sec.n + '. ' + esc(sec.title) + '</a></li>').join('')
+     + '</ul></aside></div>';
   view.innerHTML = h;
   wirePage();
   hydrateNotes();
 }
 
 function wirePage(){
+  view.querySelectorAll(".sectionlist a").forEach(a => {
+    a.addEventListener("click", ev => {
+      ev.preventDefault();
+      const target = view.querySelector('#sec-' + a.dataset.jump);
+      if (!target) return;
+      target.querySelector(".sec").setAttribute("open-state", "1");
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
   view.querySelectorAll(".sec > .h").forEach(btn => {
     btn.addEventListener("click", () => {
       const sec = btn.parentElement;
@@ -2506,11 +2614,12 @@ function route(){
   const q = $("#q").value.trim();
   const m = hash.match(/^#\/[prad]\/(.+)$/);
   const here = m ? kindOf(m[1])
+             : hash.startsWith("#/paged") ? "paged"
              : hash.startsWith("#/admit") ? "admit"
              : hash.startsWith("#/round") ? "round"
              : hash.startsWith("#/discharge") ? "discharge"
-             : hash.startsWith("#/brain") ? "brain" : "paged";
-  ["paged","admit","round","discharge","brain"].forEach(k => {
+             : hash.startsWith("#/brain") ? "brain" : "home";
+  ["home","paged","admit","round","discharge","brain"].forEach(k => {
     const el = $("#t-" + k); if (el) el.classList.toggle("on", here === k);
   });
   window.scrollTo(0, 0);
@@ -2521,7 +2630,8 @@ function route(){
   else if (hash.startsWith("#/admit")) renderIndex("admit");
   else if (hash.startsWith("#/round")) renderIndex("round");
   else if (hash.startsWith("#/discharge")) renderIndex("discharge");
-  else renderIndex("paged");
+  else if (hash.startsWith("#/paged")) renderIndex("paged");
+  else renderHome();
 }
 window.addEventListener("hashchange", route);
 $("#q").addEventListener("input", () => {
