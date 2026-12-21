@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>I Got Paged — Quick Guides</title>
 <style>
@@ -65,6 +66,16 @@ nav.tabs{
 .sectionlist a:hover{background:var(--surface-2);color:var(--ink)}
 .sectionlist a.crit{color:var(--red)}
 .deskonly{display:none}
+.report{margin:22px 0 4px;border:1px dashed var(--line);border-radius:var(--radius);background:var(--surface);padding:14px}
+.reptoggle{background:none;border:0;padding:0;font:inherit;font-size:13.5px;font-weight:650;color:var(--ink-2);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.reptoggle:hover{color:var(--indigo)}
+.repbody{margin-top:12px}
+.repbody p{margin:0 0 10px;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+.repbody textarea,.repbody input{width:100%;padding:10px 11px;border:1px solid var(--line);border-radius:9px;font:14.5px/1.5 inherit;color:var(--ink);background:var(--bg);outline:none;margin-bottom:9px;resize:vertical}
+.repbody textarea:focus,.repbody input:focus{border-color:var(--indigo);box-shadow:0 0 0 3px var(--indigo-soft)}
+.repstatus{margin:10px 0 0;font-size:13px;min-height:1em}
+.repstatus.ok{color:var(--indigo)}
+.repstatus.bad{color:var(--red)}
 .sitefoot{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 26px;background:var(--surface-2)}
 .sitefoot p{margin:0 0 7px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
 .sitefoot p strong{color:var(--amber)}
@@ -2448,6 +2459,7 @@ function renderPage(slug){
      + '<a class="btn" href="#/" onclick="return false">Open in Quick Guides \u2192</a></div>'
      + '<p class="foot">Reviewed by ____  \u00b7  Last reviewed ____  \u00b7  Status: Draft<br>'
      + 'Educational use only. Not a substitute for clinical judgment or your institution\u2019s protocol.</p>'
+     + reportBox(p.slug)
      + '<a class="back" href="' + K.index + '">\u2190 All ' + esc(K.label.toLowerCase()) + ' pages</a>';
   h += '</div><aside class="rail"><p class="railhead">On this page</p><ul class="sectionlist">'
      + K.sections.map(sec =>
@@ -2455,11 +2467,56 @@ function renderPage(slug){
          + esc(sec.key) + '">' + sec.n + '. ' + esc(sec.title) + '</a></li>').join('')
      + '</ul></aside></div>';
   view.innerHTML = h;
-  wirePage();
+  wirePage(slug);
   hydrateNotes();
 }
 
-function wirePage(){
+function reportBox(slug){
+  return '<div class="report" id="rep">'
+       + '<button class="reptoggle" id="reptog">Something here is wrong \u2014 tell us</button>'
+       + '<div class="repbody" id="repbody" hidden>'
+       +   '<p>This content is a draft. If a dose, a threshold or a sequence is wrong, '
+       +   'reporting it is the most useful thing you can do with this page.</p>'
+       +   '<textarea id="repmsg" rows="4" placeholder="What is wrong, and what should it say instead?"></textarea>'
+       +   '<input id="repemail" type="email" placeholder="Your email (optional, if you want a reply)">'
+       +   '<button class="btn" id="repsend">Send report</button>'
+       +   '<p class="repstatus" id="repstatus"></p>'
+       + '</div></div>';
+}
+
+function wireReport(slug){
+  const tog = $("#reptog"), body = $("#repbody");
+  if (!tog) return;
+  tog.addEventListener("click", () => {
+    body.hidden = !body.hidden;
+    tog.textContent = body.hidden ? "Something here is wrong \u2014 tell us" : "Never mind";
+    if (!body.hidden) $("#repmsg").focus();
+  });
+  $("#repsend").addEventListener("click", async () => {
+    const msg = $("#repmsg").value.trim(), st = $("#repstatus"), btn = $("#repsend");
+    if (!msg) { st.textContent = "Tell us what is wrong first."; st.className = "repstatus bad"; return; }
+    btn.disabled = true; btn.textContent = "Sending\u2026";
+    try {
+      const r = await fetch("/api/feedback", {
+        method: "POST", credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug, message: msg, email: $("#repemail").value.trim() })
+      });
+      if (!r.ok) throw new Error();
+      $("#repmsg").value = "";
+      st.textContent = "Thank you \u2014 that goes straight to the people fixing it.";
+      st.className = "repstatus ok";
+      btn.textContent = "Sent";
+    } catch (e) {
+      st.textContent = "Could not send that. Try again in a moment.";
+      st.className = "repstatus bad";
+      btn.disabled = false; btn.textContent = "Send report";
+    }
+  });
+}
+
+function wirePage(slug){
+  wireReport(slug);
   view.querySelectorAll(".sectionlist a").forEach(a => {
     a.addEventListener("click", ev => {
       ev.preventDefault();

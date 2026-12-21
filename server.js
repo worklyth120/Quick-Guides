@@ -5,6 +5,8 @@ const express = require('express');
 const openDb = require('./lib/db');
 const auth = require('./lib/auth');
 const notesRouter = require('./lib/notes');
+const feedbackRouter = require('./lib/feedback');
+const preview = require('./lib/preview');
 
 const app = express();
 const db = openDb();
@@ -40,12 +42,16 @@ function cookies(req, res, next) {
   next();
 }
 
+app.use('/api/preview', preview.routes(express));
+app.use(preview.middleware());          // everything below is behind the gate
+
 app.use(auth.attach(db));
 
 app.use('/api/auth', auth.router(db));
 app.use('/api/notes', notesRouter(db));
+app.use('/api/feedback', feedbackRouter(db));
 
-app.get('/api/health', (req, res) => res.json({ ok: true, storage: db.kind }));
+app.get('/api/health', (req, res) => res.json({ ok: true, storage: db.kind, preview: preview.enabled() }));
 
 app.use(express.static(path.join(__dirname, 'public'), { extensions: ['html'] }));
 app.get('/paged', (req, res) => res.sendFile(path.join(__dirname, 'public', 'index.html')));
@@ -63,7 +69,8 @@ const PORT = process.env.PORT || 3000;
     await db.purgeSessions(Date.now());
     setInterval(() => db.purgeSessions(Date.now()).catch(() => {}), 60 * 60 * 1000).unref();
     app.listen(PORT, '0.0.0.0', () =>
-      console.log(`Quick Guides listening on ${PORT} — storage: ${db.kind}`));
+      console.log(`Quick Guides listening on ${PORT} — storage: ${db.kind}` +
+        (preview.enabled() ? ' — PREVIEW GATE ON' : ' — open to the public')));
   } catch (e) {
     console.error('Failed to start:', e.message);
     process.exit(1);

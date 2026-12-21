@@ -23,6 +23,26 @@ Without `DATABASE_URL` the server falls back to a JSON file so it runs with no
 setup — fine for development, but Autoscale deployments do not keep the
 filesystem, so accounts would be lost. Add the database before deploying.
 
+## Closed preview
+
+Set `PREVIEW_CODE` and the whole site is gated: a visitor enters the shared code
+once, and a 90-day cookie remembers them. The code is not an account and not a
+password — it exists to keep unreviewed clinical content off the open web while
+invited readers go through it. `robots.txt` disallows everything and every page
+carries `noindex`.
+
+To open the site to everyone: remove `PREVIEW_CODE`, delete `public/robots.txt`,
+drop the `noindex` meta tag, and redeploy. No code changes, no migration, and
+existing accounts are untouched.
+
+### Error reports
+
+Every page carries a **"Something here is wrong — tell us"** control that posts to
+`/api/feedback`. It deliberately does **not** require an account: making someone
+sign up before they can report a wrong dose would mean fewer wrong doses reported.
+
+Set `ADMIN_EMAIL` and sign in as that account to read reports at `GET /api/feedback`.
+
 ## Layout
 
 ```
