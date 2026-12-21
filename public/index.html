@@ -65,6 +65,11 @@ nav.tabs{
 .sectionlist a:hover{background:var(--surface-2);color:var(--ink)}
 .sectionlist a.crit{color:var(--red)}
 .deskonly{display:none}
+.sitefoot{border-top:1px solid var(--line);margin-top:34px;padding:20px 0 26px;background:var(--surface-2)}
+.sitefoot p{margin:0 0 7px;font-size:12.5px;line-height:1.5;color:var(--ink-3)}
+.sitefoot p strong{color:var(--amber)}
+.sitefoot a{color:var(--ink-2);text-decoration:none;border-bottom:1px solid var(--line)}
+.sitefoot a:hover{color:var(--indigo)}
 .railhead{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin:0 0 8px;padding-left:10px}
 
 nav.tabs a{flex:1;text-align:center;padding:9px 2px 10px;text-decoration:none;color:var(--ink-3);font-size:10px;font-weight:650;letter-spacing:-.01em}
@@ -145,6 +150,7 @@ textarea.nt:disabled{opacity:.6}
 /* ---- desktop ---- */
 @media (min-width:900px){
   body{padding-bottom:0}
+  .sitefoot{margin-top:48px}
   .wrap{max-width:1080px;padding:0 28px}
   header .bar{padding:14px 0 10px}
   .brand{font-size:19px}
@@ -191,6 +197,7 @@ textarea.nt:disabled{opacity:.6}
     </div>
     <a class="acct" id="acct" href="#/account" style="display:none">Sign in</a>
   </div>
+
 <nav class="tabs">
   <a href="#/" id="t-home" class="deskonly"><span class="ic">⌂</span>Home</a>
   <a href="#/paged" id="t-paged"><span class="ic">◎</span>Paged</a>
@@ -203,6 +210,15 @@ textarea.nt:disabled{opacity:.6}
 </header>
 
 <main class="wrap" id="view"></main>
+
+<footer class="sitefoot">
+  <div class="wrap">
+    <p><strong>Draft — not for clinical use.</strong> The clinical content here has not been reviewed by a
+    clinician. Verify everything against your own institution’s protocol.</p>
+    <p><a href="#/disclaimer">Medical disclaimer</a> · <a href="#/privacy">Privacy</a> ·
+       <a href="#/terms">Terms</a> · <span id="revby">Reviewed by: not yet reviewed</span></p>
+  </div>
+</footer>
 
 
 <script>
@@ -2290,7 +2306,7 @@ function noteBox(slug, key, label){
     + '<div class="nh"><span class="nl">My note — ' + esc(label) + '</span>'
     + '<span class="st" data-st="' + esc(slug + "-" + key) + '"></span></div>'
     + '<textarea class="nt" data-key="' + esc(key) + '" data-slug="' + esc(slug) + '" '
-    + 'placeholder="What you want to remember here — your attending\u2019s rule, your hospital\u2019s protocol, the thing you got wrong once."></textarea>'
+    + 'placeholder="What you want to remember here — your attending\u2019s rule, your hospital\u2019s protocol, the thing you got wrong once. No patient identifiers."></textarea>'
     + '</div>';
 }
 
@@ -2341,6 +2357,7 @@ const INDEX_COPY = {
 };
 
 function renderIndex(kind){
+  document.title = KIND[kind].kicker + " | Quick Guides";
   const K = KIND[kind], C = INDEX_COPY[kind], list = K.list();
   let h = '<div class="hero"><h1>' + C.h1 + '</h1><p>' + esc(C.sub) + '</p></div>';
   C.groups.forEach(([a, b, label]) => {
@@ -2359,6 +2376,7 @@ function renderIndex(kind){
 }
 
 function renderHome(){
+  document.title = "Quick Guides \u2014 hospital medicine, by what you are doing";
   const counts = { paged: PAGES.length, admit: ADMIT.length, round: ROUND.length, discharge: DISCHARGE.length };
   const blurb = {
     paged: "What to ask on the phone, what to have started before you walk over, and what can kill them while you decide.",
@@ -2420,6 +2438,7 @@ function sectionHTML(p, s){
 function renderPage(slug){
   const p = findPg(slug);
   if (!p) { location.hash = "#/"; return; }
+  document.title = p.title + " \u2014 " + KIND[kindOf(slug)].kicker + " | Quick Guides";
   const K = KIND[kindOf(slug)];
   let h = '<div class="pagehead"><div class="kicker">' + esc(K.kicker) + '</div><h1>' + esc(p.title) + '</h1></div>'
     + '<div class="thepage">&ldquo;' + esc(p.thepage) + '&rdquo;</div>';
@@ -2551,6 +2570,15 @@ function renderAccount(){
     +   '<input id="pw" name="password" type="password" required minlength="' + (signup ? 10 : 1) + '" '
     +     'autocomplete="' + (signup ? "new-password" : "current-password") + '" '
     +     'placeholder="' + (signup ? "At least 10 characters" : "") + '">'
+    +   (signup
+          ? '<label style="display:flex;gap:9px;align-items:flex-start;margin-top:14px;font-weight:400;'
+            + 'font-size:13px;color:var(--ink-2);line-height:1.45">'
+            + '<input type="checkbox" id="agree" required style="width:auto;margin-top:2px;flex:none">'
+            + '<span>I am a healthcare professional or student, I have read the '
+            + '<a href="#/disclaimer">medical disclaimer</a>, and I agree to the '
+            + '<a href="#/terms">terms</a> and <a href="#/privacy">privacy policy</a>. '
+            + 'I will not enter patient-identifiable information.</span></label>'
+          : '')
     +   '<button class="btn" type="submit" id="go">' + (signup ? "Create account" : "Sign in") + '</button>'
     +   '<p class="authmsg" id="msg" style="display:none"></p>'
     + '</form>'
@@ -2608,6 +2636,116 @@ function renderAccount(){
   });
 }
 
+const LEGAL = {
+  disclaimer: {
+    title: "Medical disclaimer",
+    lead: "Read this before you use anything on this site clinically.",
+    body: [
+      ["This is not medical advice",
+       "Quick Guides is an educational reference for qualified clinicians and clinicians in training. "
+       + "It does not provide medical advice, it does not establish a clinician\u2013patient relationship, "
+       + "and it is not a substitute for your own clinical judgment, your supervising clinician, or your "
+       + "institution\u2019s protocols."],
+      ["The content is currently a draft",
+       "The clinical content on this site has not yet been reviewed by a named physician. Until each page "
+       + "carries a reviewer and a review date, treat everything here as a working draft rather than "
+       + "guidance. Every page says so, and that notice is accurate."],
+      ["Your institution\u2019s protocol wins, always",
+       "Doses, thresholds, escalation criteria and sequences vary between institutions and change over time. "
+       + "Where this site differs from your local protocol, your local protocol is correct and this site is "
+       + "wrong. Verify before you act."],
+      ["In an emergency",
+       "If a patient is deteriorating, call your rapid response team, your senior, or your local emergency "
+       + "number. Do not spend time on a website."],
+      ["Found an error?",
+       "Tell us. Clinical content that is wrong is worse than clinical content that is missing, and we would "
+       + "rather hear about it than not. Contact: [YOUR CONTACT EMAIL]."]
+    ]
+  },
+  privacy: {
+    title: "Privacy",
+    lead: "What this site stores, what it does not, and what you must never put in it.",
+    body: [
+      ["Never put patient identifiers in your notes",
+       "This site is NOT a medical record and is NOT built to hold protected health information. Do not type "
+       + "patient names, initials, dates of birth, medical record numbers, bed numbers, dates of admission, or "
+       + "anything else that could identify a real person. Write what you want to remember about the medicine, "
+       + "not about the patient. This is the single most important line on this page."],
+      ["What is stored",
+       "Your email address, a hashed form of your password, and the notes you choose to write. That is all. "
+       + "Ordinary server logs may record IP addresses and request times for security and debugging."],
+      ["What is not stored",
+       "Your password is never stored in a readable form \u2014 only a scrypt hash of it. There are no "
+       + "advertising trackers, no analytics that follow you between sites, and your data is not sold or "
+       + "shared with third parties."],
+      ["Who can see your notes",
+       "Your notes are tied to your account and are returned only to a signed-in request from that account. "
+       + "There is no feature anywhere in this application that shows one user another user\u2019s notes. Note "
+       + "that anyone with direct administrative access to the underlying database could read what is stored "
+       + "there \u2014 which is another reason not to put patient information in it."],
+      ["Cookies",
+       "One cookie, used to keep you signed in. It is httpOnly, scoped to this site, and contains a random "
+       + "session token and nothing else. There are no tracking or advertising cookies."],
+      ["Deleting your data",
+       "Clearing every note from a page deletes it. To delete your whole account and everything in it, email "
+       + "[YOUR CONTACT EMAIL] and it will be removed."],
+      ["Changes and contact",
+       "If this policy changes materially, the change will be posted here. Questions: [YOUR CONTACT EMAIL]. "
+       + "Data controller: [YOUR LEGAL ENTITY NAME], [ADDRESS]."]
+    ]
+  },
+  terms: {
+    title: "Terms of use",
+    lead: "The agreement between you and this site.",
+    body: [
+      ["Who this is for",
+       "This site is intended for qualified healthcare professionals and healthcare students. It is not "
+       + "intended for patients or the general public, and it is not intended for anyone under 18."],
+      ["No reliance",
+       "You use the clinical content at your own professional discretion and remain fully responsible for "
+       + "every clinical decision you make. See the medical disclaimer, which forms part of these terms."],
+      ["No protected health information",
+       "You agree not to enter patient-identifiable information into this site. This service is not a "
+       + "covered entity or business associate arrangement, it is not HIPAA-compliant, and no agreement "
+       + "covering protected health information is in place or implied."],
+      ["Your account",
+       "Keep your password to yourself and do not share your account. Tell us promptly if you believe "
+       + "someone else has access to it."],
+      ["Acceptable use",
+       "Do not attempt to access another user\u2019s data, disrupt the service, scrape it wholesale, or "
+       + "republish the content as your own."],
+      ["Content ownership",
+       "The content of this site belongs to [YOUR LEGAL ENTITY NAME]. The notes you write belong to you."],
+      ["No warranty, limited liability",
+       "The service is provided \u201cas is\u201d, without warranty of any kind, express or implied, including "
+       + "as to accuracy, completeness or fitness for a particular purpose. To the fullest extent permitted "
+       + "by law, [YOUR LEGAL ENTITY NAME] is not liable for any loss or damage arising from your use of it."],
+      ["Ending access",
+       "We may suspend or end access that breaches these terms. You can stop using the service at any time."],
+      ["Governing law",
+       "These terms are governed by the laws of [YOUR STATE/COUNTRY]."]
+    ]
+  }
+};
+
+function renderLegal(key){
+  const L = LEGAL[key];
+  if (L) document.title = L.title + " | Quick Guides";
+  if (!L) { location.hash = "#/"; return; }
+  let h = '<div class="pageview"><div class="pagemain">'
+        + '<h1>' + esc(L.title) + '</h1><p class="sub">' + esc(L.lead) + '</p>'
+        + '<p class="foot" style="margin-top:0">Last updated [DATE]. '
+        + 'This text is a starting draft and has not been reviewed by a lawyer.</p>';
+  L.body.forEach(([head, text], i) => {
+    h += '<div class="sec' + (i === 0 && key !== "terms" ? ' crit' : '') + '" style="margin-bottom:10px">'
+       + '<div class="body" style="display:block;padding:14px">'
+       + '<p class="lead" style="margin-top:0">' + esc(head) + '</p><p style="margin-bottom:0">' + esc(text) + '</p>'
+       + '</div></div>';
+  });
+  h += '<a class="back" href="#/">\u2190 Home</a></div></div>';
+  view.innerHTML = h;
+}
+
 /* ------------------------------ router ------------------------------ */
 function route(){
   const hash = location.hash || "#/";
@@ -2624,6 +2762,9 @@ function route(){
   });
   window.scrollTo(0, 0);
   if (m) { $("#q").value = ""; renderPage(m[1]); }
+  else if (hash.startsWith("#/disclaimer")) renderLegal("disclaimer");
+  else if (hash.startsWith("#/privacy")) renderLegal("privacy");
+  else if (hash.startsWith("#/terms")) renderLegal("terms");
   else if (hash.startsWith("#/account")) renderAccount();
   else if (hash.startsWith("#/brain")) renderBrain();
   else if (q) renderSearch(q);
